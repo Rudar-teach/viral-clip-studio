@@ -1,0 +1,57 @@
+# Secrets & credentials
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+.mcp.json
+backend/data/youtube/client_secret.json
+backend/data/youtube/token.json
+
+# Python
+__pycache__/
+*.pyc
+backend/.venv/
+*.egg-info/
+dist/
+
+# Node
+node_modules/
+frontend/.next/
+frontend/.turbo/
+frontend/out/
+next-env.d.ts
+
+# Runtime data and local verification artifacts
+backend/data/
+.playwright-mcp/
+frontend/nul
+nul
+manga-*-verification.*
+verify_live.png
+out/
+ig_bundle/
+
+# Bundled ffmpeg/ffprobe binaries (~100 MB, downloaded - see README)
+backend/bin/
+
+# Root-level skill repo checkout (read-only reference, not built).
+# Anchored so it does NOT ignore backend/src/viralstudio/vendor/ (the
+# vendored helper files the pipeline imports at runtime).
+/vendor/
+
+# Skill checkouts (large, no need to track)
+.claude/skills/ui-ux-pro-max-skill
+.claude/skills/animate-skill
+youtube-agent-skill/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# Local tooling (fnm binary, ~3 MB, regenerable from the GitHub release)
+tools/

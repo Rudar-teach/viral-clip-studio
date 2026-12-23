@@ -1,0 +1,27 @@
+root = true
+
+# Global defaults
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Python — 4 spaces
+[*.py]
+indent_style = space
+indent_size = 4
+
+# JS / TS — 2 spaces
+[*.{js,jsx,ts,tsx,mjs,cjs}]
+indent_style = space
+indent_size = 2
+
+# JSON — 2 spaces
+[*.{json,yml,yaml,xml,html,css}]
+indent_style = space
+indent_size = 2
+
+# Markdown — don't trim trailing spaces (breaks line breaks)
+[*.md]
+trim_trailing_whitespace = false
