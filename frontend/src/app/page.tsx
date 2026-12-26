@@ -138,7 +138,7 @@ export default function Dashboard() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
     >
-      <nav aria-label="Mode" className="mb-6 grid gap-2 sm:grid-cols-2">
+      <nav aria-label="Mode" className="mb-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <Link href="/" aria-current="page" className="rounded-sm border border-accent bg-accent/10 px-4 py-3">
           <span className="block font-display text-sm font-bold">YouTube → Shorts</span>
           <span className="mt-1 block text-xs text-muted">Cut captioned vertical reels from a video link.</span>
@@ -146,6 +146,14 @@ export default function Dashboard() {
         <Link href="/manga" className="rounded-sm border border-line bg-surface px-4 py-3 hover:border-cyan/60">
           <span className="block font-display text-sm font-bold">Manga Story → Video</span>
           <span className="mt-1 block text-xs text-muted">Arrange panels, narration and music into a vertical recap.</span>
+        </Link>
+        <Link href="/voice-generation" className="rounded-sm border border-line bg-surface px-4 py-3 hover:border-cyan/60">
+          <span className="block font-display text-sm font-bold">Voice Generation</span>
+          <span className="mt-1 block text-xs text-muted">Generate local Hindi narration for manga pages.</span>
+        </Link>
+        <Link href="/image-generation" className="rounded-sm border border-line bg-surface px-4 py-3 hover:border-cyan/60">
+          <span className="block font-display text-sm font-bold">Image Generation</span>
+          <span className="mt-1 block text-xs text-muted">Generate local manga panels with ComfyUI.</span>
         </Link>
       </nav>
 

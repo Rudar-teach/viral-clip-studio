@@ -188,6 +188,11 @@ def _clean_scenes(raw, assets: list[dict]) -> list[dict]:
             if item.get('transition') in TRANSITIONS
             else DEFAULT_TRANSITION
         )
+        raw_page = item.get('page_number')
+        try:
+            page_number = int(raw_page) if raw_page is not None else None
+        except (TypeError, ValueError):
+            page_number = None
         scenes.append({
             'id': item.get('id') if isinstance(item.get('id'), str) and item['id'] else uuid.uuid4().hex[:12],
             'asset_id': item['asset_id'],
@@ -198,6 +203,7 @@ def _clean_scenes(raw, assets: list[dict]) -> list[dict]:
             'transition': transition,
             'focus_x': _clamp(item.get('focus_x'), 0.0, 1.0, 0.5),
             'focus_y': _clamp(item.get('focus_y'), 0.0, 1.0, 0.5),
+            'page_number': page_number,
         })
     return scenes
 

@@ -13,6 +13,7 @@ backend/data/youtube/token.json
 __pycache__/
 *.pyc
 backend/.venv/
+backend/.venv-voice/
 *.egg-info/
 dist/
 

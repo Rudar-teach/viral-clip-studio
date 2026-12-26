@@ -26,6 +26,9 @@ from slowapi.errors import RateLimitExceeded
 from .api.limiter import limiter
 from .api import routes
 from .manga.routes import router as manga_router
+from .voice.routes import router as voice_router
+from .voice.hf_login import router as hf_login_router
+from .image_gen.routes import router as image_gen_router
 
 
 def create_app() -> FastAPI:
@@ -99,6 +102,7 @@ def create_app() -> FastAPI:
     import re as _re
     _ORIGIN_OK = _re.compile(
         r"^https?://(localhost|127\.0\.0\.1):3000"
+        r"|^https?://(localhost|127\.0\.0\.1):8000$"
         r"|^https://[a-z0-9-]+\.vercel\.app$"
     )
 
@@ -118,6 +122,9 @@ def create_app() -> FastAPI:
     # --- Routes ---
     app.include_router(routes.router)
     app.include_router(manga_router)
+    app.include_router(voice_router)
+    app.include_router(hf_login_router)
+    app.include_router(image_gen_router)
 
     return app
 

@@ -251,6 +251,7 @@ export interface MangaScene {
   transition: MangaTransition;
   focus_x: number;
   focus_y: number;
+  page_number?: number;
 }
 
 export interface MangaSettings {
@@ -309,6 +310,200 @@ export interface MangaSavedOutput {
   directory: string;
   filename: string;
   size: number;
+}
+
+// ------------------------------------------------------------------- image generation
+export interface ImageGenReference {
+  id: string;
+  name: string;
+  path: string;
+  size: number;
+  width?: number | null;
+  height?: number | null;
+  created_at: number;
+}
+
+export interface ImageGenItem {
+  page_number: number;
+  prompt: string;
+  status: "pending" | "running" | "done" | "error";
+  filename: string;
+  path: string;
+  source: "generated" | "existing";
+  error: string;
+  generation_seconds: number | null;
+  load_seconds: number | null;
+  seed: number | null;
+  device: string;
+  reference_ids: string[];
+  updated_at: number;
+  width?: number | null;
+  height?: number | null;
+}
+
+export interface ImageGenJob {
+  status: "idle" | "queued" | "running" | "done" | "error" | "cancelled";
+  stage: string;
+  current_page: number | null;
+  completed: number;
+  failed: number;
+  total: number;
+  started_at: number | null;
+  finished_at: number | null;
+  error: string;
+  first_image_load_seconds: number | null;
+  average_generation_seconds: number | null;
+}
+
+export interface ImageGenState {
+  id: string;
+  created_at: number;
+  updated_at: number;
+  output_directory: string;
+  preset: string;
+  reference_mode: "none" | "controlnet";
+  reference_images: ImageGenReference[];
+  control_net_model: string;
+  items: ImageGenItem[];
+  job: ImageGenJob;
+  manga_imports: Record<string, { manga_project_id: string; asset_id: string; scene_caption: string; replaced: boolean; updated_at: number }>;
+}
+
+export interface ImageGenComfyStatus {
+  comfy_url: string;
+  comfy_running: boolean;
+  port_open: boolean;
+  comfy_root: string;
+  comfy_version: string;
+  device: string;
+  gpu_name: string;
+  free_vram_gb: number | null;
+  checkpoints: string[];
+  presets: Record<string, { id: string; label: string; checkpoint: string; width: number; height: number; steps: number; cfg: number; sampler: string; scheduler: string; free_vram_gb: number }>;
+  available_presets: string[];
+  default_output_directory: string;
+  setup_requirements: Record<string, { name: string; official_url: string; size_bytes?: number; size_label?: string; license: string; license_url?: string; notes?: string; install_to?: string }>;
+  blockers: string[];
+  ready: boolean;
+}
+
+export interface ImageGenStatus {
+  comfy: ImageGenComfyStatus;
+  state: ImageGenState;
+  reference_requirements: {
+    nodes: string[];
+    weights: string[];
+    official_url: string;
+    model_url: string;
+    clip_url: string;
+    license: string;
+    notes: string;
+  };
+}
+
+// ------------------------------------------------------------------- voice
+export type VoicePageStatus =
+  | "pending" | "queued" | "running" | "done" | "error" | "stale";
+export type VoiceJobStatus =
+  | "idle" | "queued" | "running" | "paused" | "cancelled" | "done" | "error";
+export type VoiceGenerationMode = "sample" | "selected" | "all" | "retry_failed";
+
+export interface VoiceSettings {
+  voice_description: string;
+  gap_seconds: number;
+  output_directory: string;
+  model_id: string;
+}
+
+export interface VoicePage {
+  id: string;
+  page_number: number;
+  original_text: string;
+  spoken_text: string;
+  status: VoicePageStatus;
+  audio_path: string | null;
+  audio_filename: string | null;
+  duration: number | null;
+  sample_rate: number | null;
+  error: string;
+  attempts: number;
+  generated_at: number | null;
+  generated_voice_description: string | null;
+}
+
+export interface VoiceJob {
+  status: VoiceJobStatus;
+  mode: VoiceGenerationMode | null;
+  page_ids: string[];
+  current_page_id: string | null;
+  completed: number;
+  failed: number;
+  total: number;
+  stage: string;
+  error: string;
+  combined_error: string;
+  pause_requested: boolean;
+  cancel_requested: boolean;
+  started_at: number | null;
+  finished_at: number | null;
+  heartbeat_at: number | null;
+  device: string;
+  device_name: string;
+}
+
+export interface VoiceCombined {
+  audio_path: string;
+  audio_filename: string;
+  timing_path: string;
+  timing_filename: string;
+  total_duration: number;
+  page_ids: string[];
+  created_at: number;
+  stale: boolean;
+}
+
+export interface VoiceProject {
+  id: string;
+  title: string;
+  script: string;
+  created_at: number;
+  updated_at: number;
+  settings: VoiceSettings;
+  pages: VoicePage[];
+  job: VoiceJob;
+  combined: VoiceCombined | null;
+}
+
+export interface VoiceProjectSummary {
+  id: string;
+  title: string;
+  created_at: number;
+  updated_at: number;
+  page_count: number;
+  done_count: number;
+  failed_count: number;
+  job: VoiceJob;
+  settings: VoiceSettings;
+}
+
+export interface VoiceCreateProjectInput {
+  title?: string;
+  script?: string;
+  voice_description?: string;
+  gap_seconds?: number;
+  output_directory?: string;
+}
+
+export interface VoiceUpdateProjectInput {
+  title?: string;
+  script?: string;
+  settings?: Partial<Pick<VoiceSettings, "voice_description" | "gap_seconds" | "output_directory">>;
+}
+
+export interface VoiceUseInMangaResult {
+  asset: MangaAsset;
+  project: MangaProject;
+  combined: VoiceCombined;
 }
 
 /** Older projects may lack zoom fields or carry legacy pan/static motion. */
@@ -611,6 +806,91 @@ export const api = {
     req<MangaSavedOutput>(`/api/manga/projects/${id}/save-output`, {
       method: "POST", body: JSON.stringify({ directory, filename }),
     }),
+
+  // local Hindi voice generation
+  voiceProjects: () => req<VoiceProjectSummary[]>("/api/voice/projects"),
+  voiceCreateProject: (input: VoiceCreateProjectInput = {}) =>
+    req<VoiceProject>("/api/voice/projects", {
+      method: "POST", body: JSON.stringify(input),
+    }),
+  voiceProject: (id: string) => req<VoiceProject>(`/api/voice/projects/${id}`),
+  voiceUpdateProject: (id: string, patch: VoiceUpdateProjectInput) =>
+    req<VoiceProject>(`/api/voice/projects/${id}`, {
+      method: "PATCH", body: JSON.stringify(patch),
+    }),
+  voiceDeleteProject: (id: string) =>
+    req<{ ok: boolean; audio_kept: boolean }>(`/api/voice/projects/${id}`, {
+      method: "DELETE",
+    }),
+  voiceUpdatePage: (id: string, pageId: string, spokenText: string) =>
+    req<VoiceProject>(`/api/voice/projects/${id}/pages/${pageId}`, {
+      method: "PATCH", body: JSON.stringify({ spoken_text: spokenText }),
+    }),
+  voiceGenerate: (id: string, mode: VoiceGenerationMode, pageIds?: string[], preferCpu = false) =>
+    req<VoiceProject>(`/api/voice/projects/${id}/generate`, {
+      method: "POST", body: JSON.stringify({ mode, page_ids: pageIds, prefer_cpu: preferCpu }),
+    }),
+  voicePause: (id: string) => req<VoiceProject>(`/api/voice/projects/${id}/pause`, {
+    method: "POST",
+  }),
+  voiceResume: (id: string, preferCpu = false) => req<VoiceProject>(`/api/voice/projects/${id}/resume`, {
+    method: "POST", body: JSON.stringify({ prefer_cpu: preferCpu }),
+  }),
+  voiceCancel: (id: string) => req<VoiceProject>(`/api/voice/projects/${id}/cancel`, {
+    method: "POST",
+  }),
+  voiceRetryFailed: (id: string) =>
+    req<VoiceProject>(`/api/voice/projects/${id}/retry-failed`, { method: "POST" }),
+  voiceCombine: (id: string, force = false) =>
+    req<VoiceProject>(`/api/voice/projects/${id}/combine`, {
+      method: "POST", body: JSON.stringify({ force }),
+    }),
+  voiceUseInManga: (id: string, mangaProjectId: string) =>
+    req<VoiceUseInMangaResult>(`/api/voice/projects/${id}/use-in-manga`, {
+      method: "POST", body: JSON.stringify({ manga_project_id: mangaProjectId }),
+    }).then((res) => ({ ...res, project: normalizeMangaProject(res.project) })),
+  voicePageAudioBlob: (id: string, pageId: string) =>
+    reqBlob(`/api/voice/projects/${id}/pages/${pageId}/audio`),
+  voiceCombinedAudioBlob: (id: string) =>
+    reqBlob(`/api/voice/projects/${id}/combined/audio`),
+  voiceCombinedTimingBlob: (id: string) =>
+    reqBlob(`/api/voice/projects/${id}/combined/timing`),
+
+  // local ComfyUI manga panel image generation
+  imageGenStatus: () => req<ImageGenStatus>("/api/image-gen/status"),
+  imageGenSettings: (patch: Partial<{ output_directory: string; preset: string; reference_mode: string; control_net_model: string }>) =>
+    req<ImageGenState>("/api/image-gen/settings", {
+      method: "PATCH", body: JSON.stringify(patch),
+    }),
+  imageGenAddReference: (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return reqForm<{ reference: ImageGenReference; state: ImageGenState }>("/api/image-gen/references", form);
+  },
+  imageGenRemoveReference: (id: string) =>
+    req<{ state: ImageGenState }>(`/api/image-gen/references/${id}`, { method: "DELETE" }),
+  imageGenReferenceUrl: (id: string) => `${getApiBase()}/api/image-gen/references/${id}/file`,
+  imageGenBatch: (input: { items: Array<{ page_number: number | string; prompt: string }>; output_directory?: string; preset?: string; reference_mode?: string; reference_ids?: string[] }) =>
+    req<{ state: ImageGenState; added: number; total: number }>("/api/image-gen/batch", {
+      method: "POST", body: JSON.stringify(input),
+    }),
+  imageGenClearBatch: () =>
+    req<{ state: ImageGenState }>("/api/image-gen/batch", { method: "DELETE" }),
+  imageGenGenerate: (resume = false) =>
+    req<{ state: ImageGenState }>("/api/image-gen/generate", {
+      method: "POST", body: JSON.stringify({ resume }),
+    }),
+  imageGenCancel: () =>
+    req<{ state: ImageGenState }>("/api/image-gen/cancel", { method: "POST" }),
+  imageGenRetryPage: (page: number) =>
+    req<{ state: ImageGenState }>(`/api/image-gen/pages/${page}/retry`, { method: "POST" }),
+  imageGenImageBlob: (page: number) =>
+    reqBlob(`/api/image-gen/pages/${page}/image`),
+  imageGenUseInManga: (page: number, mangaProjectId: string, replace = false) =>
+    req<{ asset: MangaAsset; project: MangaProject; replaced: boolean }>(
+      `/api/image-gen/pages/${page}/use-in-manga`,
+      { method: "POST", body: JSON.stringify({ manga_project_id: mangaProjectId, replace }) },
+    ).then((res) => ({ ...res, project: normalizeMangaProject(res.project) })),
 
   // undo
   pushUndo: (action: string, type: string, payload: Record<string, unknown>) =>

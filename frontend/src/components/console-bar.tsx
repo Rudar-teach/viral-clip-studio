@@ -51,6 +51,18 @@ export function ConsoleBar() {
           Manga
         </a>
         <a
+          href="/voice-generation"
+          className="rounded-sm border border-line px-2.5 py-1 text-xs text-muted hover:text-foreground"
+        >
+          Voice Generation
+        </a>
+        <a
+          href="/image-generation"
+          className="rounded-sm border border-line px-2.5 py-1 text-xs text-muted hover:text-foreground"
+        >
+          Image Generation
+        </a>
+        <a
           href="/settings"
           className="rounded-sm border border-line px-2.5 py-1 text-xs text-muted hover:text-foreground"
         >
